@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -21,6 +23,7 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Event\Image\ImageEvent;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Hook\BaseHook;
+use Thelia\Tools\TokenProvider;
 use Thelia\Tools\URL;
 
 /**
@@ -30,6 +33,14 @@ use Thelia\Tools\URL;
  */
 class BackHook extends BaseHook
 {
+    public function __construct(
+        private readonly TokenProvider $tokenProvider,
+        ?\Symfony\Component\EventDispatcher\EventDispatcherInterface $dispatcher = null,
+        ?\Thelia\Core\Template\Parser\ParserResolver $parserResolver = null,
+    ) {
+        parent::__construct($dispatcher, $parserResolver);
+    }
+
     /**
      * Add a new entry in the admin tools menu.
      *
@@ -110,7 +121,7 @@ class BackHook extends BaseHook
                     ->setCacheSubdirectory('carousel')
                     ->setWidth(550)
                     ->setHeight(200)
-                    ->setResizeMode(ImageAction::EXACT_RATIO_WITH_BORDERS)
+                    ->setResizeMode((string) ImageAction::EXACT_RATIO_WITH_BORDERS)
                 ;
 
                 $this->dispatcher->dispatch($imageEvent, TheliaEvents::IMAGE_PROCESS);
@@ -149,9 +160,13 @@ class BackHook extends BaseHook
             'upload_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/upload'),
             'update_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/update'),
             'delete_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/delete'),
+            'delete_token' => $this->tokenProvider->assignToken(),
         ]));
     }
 
+    /**
+     * @return array<string, array<string, string>>
+     */
     public static function getSubscribedHooks(): array
     {
         return [

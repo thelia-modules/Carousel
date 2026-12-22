@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -19,9 +21,8 @@ use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Thelia\Core\File\FileModelInterface;
 use Thelia\Core\File\FileModelParentInterface;
-use Thelia\Form\BaseForm;
 
-class Carousel extends BaseCarousel implements FileModelInterface
+class Carousel extends BaseCarousel implements FileModelInterface, FileModelParentInterface
 {
     /**
      * Migration Thelia 3 : FileModelInterface::getFile() est desormais typee
@@ -35,7 +36,8 @@ class Carousel extends BaseCarousel implements FileModelInterface
         return (string) parent::getFile();
     }
 
-    public function preDelete(?ConnectionInterface $con = null): bool {
+    public function preDelete(?ConnectionInterface $con = null): bool
+    {
         $carousel = new \Carousel\Carousel();
 
         $fs = new Filesystem();
@@ -56,7 +58,8 @@ class Carousel extends BaseCarousel implements FileModelInterface
      *
      * @return $this
      */
-    public function setParentId($parentId): static {
+    public function setParentId($parentId): static
+    {
         return $this;
     }
 
@@ -65,30 +68,32 @@ class Carousel extends BaseCarousel implements FileModelInterface
      *
      * @return int parent id
      */
-    public function getParentId(): int {
+    public function getParentId(): int
+    {
         return $this->getId();
     }
 
     /**
-     * @return FileModelParentInterface the parent file model
+     * A slide is its own parent: the image belongs to it, its title names it.
      */
-    public function getParentFileModel(): \Thelia\Core\File\FileModelParentInterface {
-        return new static();
+    public function getParentFileModel(): FileModelParentInterface
+    {
+        return $this;
     }
 
     /**
      * Get the ID of the form used to change this object information.
-     *
-     * @return BaseForm the form
      */
-    public function getUpdateFormId(): string {
+    public function getUpdateFormId(): string
+    {
         return 'carousel.image';
     }
 
     /**
      * @return string the path to the upload directory where files are stored, without final slash
      */
-    public function getUploadDir(): string {
+    public function getUploadDir(): string
+    {
         $carousel = new \Carousel\Carousel();
 
         return $carousel->getUploadDir();
@@ -97,26 +102,19 @@ class Carousel extends BaseCarousel implements FileModelInterface
     /**
      * @return string the URL to redirect to after update from the back-office
      */
-    public function getRedirectionUrl(): string {
+    public function getRedirectionUrl(): string
+    {
         return '/admin/module/Carousel';
     }
 
     /**
      * Get the Query instance for this object.
-     *
-     * @return ModelCriteria
      */
-    public function getQueryInstance(): \Propel\Runtime\ActiveQuery\ModelCriteria {
+    public function getQueryInstance(): ModelCriteria
+    {
         return CarouselQuery::create();
     }
 
-    /**
-     * @param bool $visible true if the file is visible, false otherwise
-     *
-     * @return FileModelInterface
-     */
-    // Migration Thelia 3 : le parametre est desormais type dans l'interface
-    // (?int, car la colonne est un TINYINT nullable et non un booleen).
     public function setVisible(?int $visible = null): static
     {
         // Not implemented

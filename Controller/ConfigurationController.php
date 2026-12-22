@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -31,6 +33,7 @@ use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Form\Exception\FormValidationException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
+use Thelia\Tools\TokenProvider;
 use Thelia\Tools\URL;
 
 /**
@@ -45,7 +48,7 @@ class ConfigurationController extends BaseAdminController
         Request $request,
         TheliaFormFactory $formFactory,
         EventDispatcherInterface $eventDispatcher
-    ) {
+    ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::CREATE)) {
             return $response;
         }
@@ -118,7 +121,7 @@ class ConfigurationController extends BaseAdminController
     #[Route('/admin/module/carousel/update', name: 'carousel.update', methods: ['POST'])]
     public function updateAction(
         TheliaFormFactory $formFactory
-    ) {
+    ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::UPDATE)) {
             return $response;
         }
@@ -139,8 +142,8 @@ class ConfigurationController extends BaseAdminController
                 $id = $carousel->getId();
 
                 $carousel
-                    ->setPosition($this->getFormFieldValue($updateForm, 'position', $id))
-                    ->setDisable($this->getFormFieldValue($updateForm, 'disable', $id))
+                    ->setPosition(self::integerOrNull($this->getFormFieldValue($updateForm, 'position', $id)))
+                    ->setDisable((int) (bool) $this->getFormFieldValue($updateForm, 'disable', $id))
                     ->setUrl($this->getFormFieldValue($updateForm, 'url', $id))
                     ->setLocale($locale)
                     ->setTitle($this->getFormFieldValue($updateForm, 'title', $id))
@@ -149,7 +152,7 @@ class ConfigurationController extends BaseAdminController
                     ->setDescription($this->getFormFieldValue($updateForm, 'description', $id))
                     ->setPostscriptum($this->getFormFieldValue($updateForm, 'postscriptum', $id))
                     ->setGroup($this->getFormFieldValue($updateForm, 'group', $id))
-                    ->setLimited($this->getFormFieldValue($updateForm, 'limited', $id))
+                    ->setLimited((int) (bool) $this->getFormFieldValue($updateForm, 'limited', $id))
                     ->setStartDate($this->getFormFieldValue($updateForm, 'start_date', $id))
                     ->setEndDate($this->getFormFieldValue($updateForm, 'end_date', $id))
                     ->save();
@@ -176,15 +179,18 @@ class ConfigurationController extends BaseAdminController
 
     #[Route('/admin/module/carousel/delete', name: 'carousel.delete', methods: ['POST'])]
     public function deleteAction(
-        Request $request
-    ) {
+        Request $request,
+        TokenProvider $tokenProvider,
+    ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::DELETE)) {
             return $response;
         }
 
+        $tokenProvider->checkRequestToken($request);
+
         $imageId = $request->get('image_id');
 
-        if ($imageId != '') {
+        if ('' != $imageId) {
             $carousel = CarouselQuery::create()->findPk($imageId);
 
             if (null !== $carousel) {
@@ -195,7 +201,15 @@ class ConfigurationController extends BaseAdminController
         return $this->redirectToConfigurationPage();
     }
 
-    protected function redirectToConfigurationPage()
+    /**
+     * Propel setters of Thelia 3 are natively typed: the text field gives a string, the column wants an int.
+     */
+    private static function integerOrNull(mixed $value): ?int
+    {
+        return null === $value || '' === $value ? null : (int) $value;
+    }
+
+    protected function redirectToConfigurationPage(): RedirectResponse
     {
         return new RedirectResponse(URL::getInstance()->absoluteUrl('/admin/module/Carousel'));
     }

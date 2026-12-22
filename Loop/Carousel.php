@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -31,9 +33,20 @@ use Thelia\Type\TypeCollection;
  *
  * @author manuel raynaud <mraynaud@openstudio.fr>
  */
+/**
+ * @method ?int    getWidth()
+ * @method ?int    getHeight()
+ * @method ?int    getRotation()
+ * @method ?string getBackgroundColor()
+ * @method ?int    getQuality()
+ * @method ?string getEffects()
+ * @method ?string getFormat()
+ * @method bool    getFilterDisableSlides()
+ * @method ?string getGroup()
+ */
 class Carousel extends Image
 {
-    protected function getArgDefinitions(): \Thelia\Core\Template\Loop\Argument\ArgumentCollection
+    protected function getArgDefinitions(): ArgumentCollection
     {
         return new ArgumentCollection(
             Argument::createIntTypeArgument('width'),
@@ -65,8 +78,6 @@ class Carousel extends Image
 
     /**
      * @throws \Propel\Runtime\Exception\PropelException
-     *
-     * @return LoopResult
      */
     public function parseResults(LoopResult $loopResult): LoopResult
     {
@@ -135,7 +146,7 @@ class Carousel extends Image
             if (null !== $height) {
                 $event->setHeight($height);
             }
-            $event->setResizeMode($resize_mode);
+            $event->setResizeMode((string) $resize_mode);
             if (null !== $rotation) {
                 $event->setRotation($rotation);
             }
@@ -146,7 +157,7 @@ class Carousel extends Image
                 $event->setQuality($quality);
             }
             if (null !== $effects) {
-                $event->setEffects($effects);
+                $event->setEffects(explode(',', $effects));
             }
             if (null !== $format) {
                 $event->setFormat($format);
@@ -193,8 +204,6 @@ class Carousel extends Image
 
     /**
      * this method returns a Propel ModelCriteria.
-     *
-     * @return \Propel\Runtime\ActiveQuery\ModelCriteria
      */
     public function buildModelCriteria(): \Propel\Runtime\ActiveQuery\ModelCriteria
     {
@@ -224,7 +233,6 @@ class Carousel extends Image
                     $search->clearOrderByColumns();
                     $search->addAscendingOrderByColumn('RAND()');
                     break 2;
-                    break;
             }
         }
 

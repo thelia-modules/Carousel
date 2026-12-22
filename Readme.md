@@ -1,5 +1,9 @@
 # Carousel
 
+> **Thelia 3 (3.0.0)**: the configuration screen is rendered with Twig (`default-twig` back office). The
+> `carousel-config.image-bottom` hook point is kept so that other modules can complete the screen.
+
+
 This module for Thelia add a customizable carousel on your home page. You can upload you own image and overload the default template in your template for using the carousel.
 
 > **Thelia 3 branch**: the back-office configuration screen is rendered with Twig only.

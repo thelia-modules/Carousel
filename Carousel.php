@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -35,12 +37,12 @@ class Carousel extends BaseModule
      */
     public function preActivation(?ConnectionInterface $con = null): bool
     {
-        if (!self::getConfigValue('is_initialized', false)) {
+        if (!self::getConfigValue('is_initialized', '')) {
             $database = new Database($con);
 
             $database->insertSql(null, [__DIR__.'/Config/TheliaMain.sql']);
 
-            self::setConfigValue('is_initialized', true);
+            self::setConfigValue('is_initialized', '1');
         }
 
         return true;
@@ -48,16 +50,21 @@ class Carousel extends BaseModule
 
     public function destroy(?ConnectionInterface $con = null, $deleteModuleData = false): void
     {
+        // The slides are shop content: they go only when the admin asks to delete the module data.
+        if (!$deleteModuleData) {
+            return;
+        }
+
         $database = new Database($con);
 
         $database->insertSql(null, [__DIR__.'/Config/sql/destroy.sql']);
     }
 
-    public function getUploadDir()
+    public function getUploadDir(): string
     {
         $uploadDir = ConfigQuery::read('images_library_path');
 
-        if ($uploadDir === null) {
+        if (null === $uploadDir) {
             $uploadDir = THELIA_LOCAL_DIR.'media'.DS.'images';
         } else {
             $uploadDir = THELIA_ROOT.$uploadDir;
@@ -85,7 +92,7 @@ class Carousel extends BaseModule
 
             /** @var SplFileInfo $file */
             foreach ($finder as $file) {
-                copy($file, $uploadDir.DS.$file->getRelativePathname());
+                copy($file->getPathname(), $uploadDir.DS.$file->getRelativePathname());
             }
             $fileSystem->remove(__DIR__.DS.'media');
         }
@@ -99,7 +106,7 @@ class Carousel extends BaseModule
         $database = new Database($con);
 
         // apply update only if table exists
-        if ($database->execute("SHOW TABLES LIKE 'carousel'")->rowCount() === 0) {
+        if (0 === $database->execute("SHOW TABLES LIKE 'carousel'")->rowCount()) {
             return;
         }
 
