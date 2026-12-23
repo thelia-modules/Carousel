@@ -273,7 +273,7 @@ class CarouselUpdateForm extends BaseForm
             $form = $context->getRoot();
             $start = $form->get('start_date'.$id)->getData();
 
-            if ($form->get('limited'.$id)->getData() && null !== $start && null !== $end && $end < $start) {
+            if ($form->get('limited'.$id)->getData() && '' !== (string) $start && '' !== (string) $end && $end < $start) {
                 $context->addViolation($message);
             }
         })];
