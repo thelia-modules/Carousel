@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -27,4 +29,5 @@ return [
     'Summary' => 'Özet',
     'The detailed description.' => 'Ayrıntılı açıklama.',
     'Title' => 'Başlık',
+    'The end date must not be before the start date.' => 'Bitiş tarihi başlangıç tarihinden önce olamaz.',
 ];

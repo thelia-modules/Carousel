@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -22,4 +24,5 @@ return [
     'Your carousel contains no image. Please add one using the form above.' => 'Votre carrousel ne contient aucune image. Ajoutez votre première image avec le formulaire ci-dessus',
     'Position' => 'Position',
     'YYYY-MM-DD' => 'AAAA-MM-JJ',
+    'This image cannot be displayed. Remove it and upload another one.' => 'Cette image ne peut pas être affichée. Supprimez-la et envoyez-en une autre.',
 ];

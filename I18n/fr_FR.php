@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -34,4 +36,7 @@ return [
     'Summary' => 'Résumé',
     'The detailed description.' => 'La description détaillée.',
     'Title' => 'Titre',
+    'The position must be a whole number.' => 'La position doit être un nombre entier.',
+    'This address is not allowed.' => 'Cette adresse n\'est pas autorisée.',
+    'The end date must not be before the start date.' => 'La date de fin ne doit pas précéder la date de début.',
 ];

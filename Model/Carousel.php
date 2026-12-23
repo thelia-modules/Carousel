@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -17,13 +19,43 @@ use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
-use Thelia\Files\FileModelInterface;
-use Thelia\Files\FileModelParentInterface;
-use Thelia\Form\BaseForm;
+use Thelia\Core\File\FileModelInterface;
+use Thelia\Core\File\FileModelParentInterface;
 
-class Carousel extends BaseCarousel implements FileModelInterface
+class Carousel extends BaseCarousel implements FileModelInterface, FileModelParentInterface
 {
-    public function preDelete(ConnectionInterface $con = null)
+    /**
+     * Migration Thelia 3 : FileModelInterface::getFile() est desormais typee
+     * `string`, alors que la colonne `file` est nullable — Propel genere donc
+     * `?string` dans la classe de base et l'implementation devient incompatible.
+     * On restreint le type de retour ici (covariance legale) plutot que de rendre
+     * la colonne obligatoire, ce qui modifierait le schema de la table.
+     */
+    public function getFile(): string
+    {
+        return (string) parent::getFile();
+    }
+
+    /**
+     * A disabled slide is never shown; a scheduled one only between its dates, each of them optional.
+     */
+    public function isHiddenAt(\DateTimeInterface $moment): bool
+    {
+        if ($this->getDisable()) {
+            return true;
+        }
+
+        if (!$this->getLimited()) {
+            return false;
+        }
+
+        $startDate = $this->getStartDate();
+        $endDate = $this->getEndDate();
+
+        return (null !== $startDate && $moment < $startDate) || (null !== $endDate && $moment > $endDate);
+    }
+
+    public function preDelete(?ConnectionInterface $con = null): bool
     {
         $carousel = new \Carousel\Carousel();
 
@@ -45,7 +77,7 @@ class Carousel extends BaseCarousel implements FileModelInterface
      *
      * @return $this
      */
-    public function setParentId($parentId)
+    public function setParentId($parentId): static
     {
         return $this;
     }
@@ -55,25 +87,23 @@ class Carousel extends BaseCarousel implements FileModelInterface
      *
      * @return int parent id
      */
-    public function getParentId()
+    public function getParentId(): int
     {
         return $this->getId();
     }
 
     /**
-     * @return FileModelParentInterface the parent file model
+     * A slide is its own parent: the image belongs to it, its title names it.
      */
-    public function getParentFileModel()
+    public function getParentFileModel(): FileModelParentInterface
     {
-        return new static();
+        return $this;
     }
 
     /**
      * Get the ID of the form used to change this object information.
-     *
-     * @return BaseForm the form
      */
-    public function getUpdateFormId()
+    public function getUpdateFormId(): string
     {
         return 'carousel.image';
     }
@@ -81,7 +111,7 @@ class Carousel extends BaseCarousel implements FileModelInterface
     /**
      * @return string the path to the upload directory where files are stored, without final slash
      */
-    public function getUploadDir()
+    public function getUploadDir(): string
     {
         $carousel = new \Carousel\Carousel();
 
@@ -91,27 +121,20 @@ class Carousel extends BaseCarousel implements FileModelInterface
     /**
      * @return string the URL to redirect to after update from the back-office
      */
-    public function getRedirectionUrl()
+    public function getRedirectionUrl(): string
     {
         return '/admin/module/Carousel';
     }
 
     /**
      * Get the Query instance for this object.
-     *
-     * @return ModelCriteria
      */
-    public function getQueryInstance()
+    public function getQueryInstance(): ModelCriteria
     {
         return CarouselQuery::create();
     }
 
-    /**
-     * @param bool $visible true if the file is visible, false otherwise
-     *
-     * @return FileModelInterface
-     */
-    public function setVisible($visible)
+    public function setVisible(?int $visible = null): static
     {
         // Not implemented
 

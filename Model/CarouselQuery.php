@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -23,7 +25,10 @@ use Carousel\Model\Base\CarouselQuery as BaseCarouselQuery;
  */
 class CarouselQuery extends BaseCarouselQuery
 {
-    public function findAllByPosition()
+    /**
+     * @return \Propel\Runtime\Collection\Collection<Carousel>
+     */
+    public function findAllByPosition(): \Propel\Runtime\Collection\Collection
     {
         return $this->orderByPosition()
             ->find();

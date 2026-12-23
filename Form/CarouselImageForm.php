@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -15,6 +17,7 @@ namespace Carousel\Form;
 use Carousel\Carousel;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\Image;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Thelia\Core\Translation\Translator;
 use Thelia\Form\BaseForm;
 
@@ -34,6 +37,7 @@ class CarouselImageForm extends BaseForm
                 FileType::class,
                 [
                     'constraints' => [
+                        new NotBlank(),
                         new Image(),
                     ],
                     'label' => $translator->trans('Carousel image', [], Carousel::DOMAIN_NAME),

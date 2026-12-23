@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -17,7 +19,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
-use Thelia\Install\Database;
+use Thelia\Core\Install\Database;
+use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Model\ConfigQuery;
 use Thelia\Module\BaseModule;
 
@@ -33,31 +36,64 @@ class Carousel extends BaseModule
     /**
      * @return bool true to continue module activation, false to prevent it
      */
-    public function preActivation(ConnectionInterface $con = null)
+    public function preActivation(?ConnectionInterface $con = null): bool
     {
-        if (!self::getConfigValue('is_initialized', false)) {
+        if (!self::getConfigValue('is_initialized', '')) {
             $database = new Database($con);
 
             $database->insertSql(null, [__DIR__.'/Config/TheliaMain.sql']);
 
-            self::setConfigValue('is_initialized', true);
+            self::setConfigValue('is_initialized', '1');
         }
 
         return true;
     }
 
-    public function destroy(ConnectionInterface $con = null, $deleteModuleData = false): void
+    public function destroy(?ConnectionInterface $con = null, $deleteModuleData = false): void
     {
+        // The slides are shop content: they go only when the admin asks to delete the module data.
+        if (!$deleteModuleData) {
+            return;
+        }
+
         $database = new Database($con);
+
+        // The images go with their slides: a file left behind makes the next upload of the same name fail,
+        // the identifiers starting again from 1.
+        if (0 !== $database->execute("SHOW TABLES LIKE 'carousel'")->rowCount()) {
+            $fileSystem = new Filesystem();
+
+            foreach ($database->execute('SELECT `file` FROM `carousel`')->fetchAll(\PDO::FETCH_COLUMN) as $file) {
+                if ('' !== (string) $file) {
+                    $fileSystem->remove($this->getUploadDir().DS.$file);
+                }
+            }
+        }
 
         $database->insertSql(null, [__DIR__.'/Config/sql/destroy.sql']);
     }
 
-    public function getUploadDir()
+    public function getHooks(): array
+    {
+        // Emitted by the configuration screen; a hook point nobody declares has no listener.
+        return [
+            [
+                'type' => TemplateDefinition::BACK_OFFICE,
+                'code' => 'carousel-config.image-bottom',
+                'title' => [
+                    'en_US' => 'Carousel configuration, below each image',
+                    'fr_FR' => 'Configuration du carrousel, sous chaque image',
+                ],
+                'active' => true,
+            ],
+        ];
+    }
+
+    public function getUploadDir(): string
     {
         $uploadDir = ConfigQuery::read('images_library_path');
 
-        if ($uploadDir === null) {
+        if (null === $uploadDir) {
             $uploadDir = THELIA_LOCAL_DIR.'media'.DS.'images';
         } else {
             $uploadDir = THELIA_ROOT.$uploadDir;
@@ -72,7 +108,7 @@ class Carousel extends BaseModule
      *
      * @author Thomas Arnaud <tarnaud@openstudio.fr>
      */
-    public function update($currentVersion, $newVersion, ConnectionInterface $con = null): void
+    public function update($currentVersion, $newVersion, ?ConnectionInterface $con = null): void
     {
         $uploadDir = $this->getUploadDir();
         $fileSystem = new Filesystem();
@@ -85,7 +121,7 @@ class Carousel extends BaseModule
 
             /** @var SplFileInfo $file */
             foreach ($finder as $file) {
-                copy($file, $uploadDir.DS.$file->getRelativePathname());
+                copy($file->getPathname(), $uploadDir.DS.$file->getRelativePathname());
             }
             $fileSystem->remove(__DIR__.DS.'media');
         }
@@ -99,7 +135,7 @@ class Carousel extends BaseModule
         $database = new Database($con);
 
         // apply update only if table exists
-        if ($database->execute("SHOW TABLES LIKE 'carousel'")->rowCount() === 0) {
+        if (0 === $database->execute("SHOW TABLES LIKE 'carousel'")->rowCount()) {
             return;
         }
 
@@ -117,7 +153,12 @@ class Carousel extends BaseModule
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
     {
         $servicesConfigurator->load(self::getModuleCode().'\\', __DIR__)
-            ->exclude([THELIA_MODULE_DIR.ucfirst(self::getModuleCode()).'/I18n/*'])
+            ->exclude([
+                __DIR__.'/I18n',
+                __DIR__.'/Config',
+                __DIR__.'/Tests',
+                __FILE__,
+            ])
             ->autowire(true)
             ->autoconfigure(true);
     }

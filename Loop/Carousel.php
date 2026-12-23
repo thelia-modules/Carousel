@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Thelia package.
  * http://www.thelia.net
@@ -31,9 +33,20 @@ use Thelia\Type\TypeCollection;
  *
  * @author manuel raynaud <mraynaud@openstudio.fr>
  */
+/**
+ * @method ?int    getWidth()
+ * @method ?int    getHeight()
+ * @method ?int    getRotation()
+ * @method ?string getBackgroundColor()
+ * @method ?int    getQuality()
+ * @method ?string getEffects()
+ * @method ?string getFormat()
+ * @method bool    getFilterDisableSlides()
+ * @method ?string getGroup()
+ */
 class Carousel extends Image
 {
-    protected function getArgDefinitions()
+    protected function getArgDefinitions(): ArgumentCollection
     {
         return new ArgumentCollection(
             Argument::createIntTypeArgument('width'),
@@ -65,11 +78,11 @@ class Carousel extends Image
 
     /**
      * @throws \Propel\Runtime\Exception\PropelException
-     *
-     * @return LoopResult
      */
-    public function parseResults(LoopResult $loopResult)
+    public function parseResults(LoopResult $loopResult): LoopResult
     {
+        $now = new \DateTime();
+
         /** @var \Carousel\Model\Carousel $carousel */
         foreach ($loopResult->getResultDataCollection() as $carousel) {
             $imgSourcePath = $carousel->getUploadDir().DS.$carousel->getFile();
@@ -81,24 +94,9 @@ class Carousel extends Image
             $startDate = $carousel->getStartDate();
             $endDate = $carousel->getEndDate();
 
-            if ($carousel->getLimited()) {
-                $now = new \DateTime();
-                if ($carousel->getDisable()) {
-                    if ($now > $startDate && $now < $endDate) {
-                        $carousel
-                            ->setDisable(0)
-                            ->save();
-                    }
-                } else {
-                    if ($now < $startDate || $now > $endDate) {
-                        $carousel
-                            ->setDisable(1)
-                            ->save();
-                    }
-                }
-            }
+            $hidden = $carousel->isHiddenAt($now);
 
-            if ($this->getFilterDisableSlides() && $carousel->getDisable()) {
+            if ($hidden && $this->getFilterDisableSlides()) {
                 continue;
             }
 
@@ -130,23 +128,23 @@ class Carousel extends Image
             $format = $this->getFormat();
 
             if (null !== $width) {
-                $event->setWidth($width);
+                $event->setWidth((int) $width);
             }
             if (null !== $height) {
-                $event->setHeight($height);
+                $event->setHeight((int) $height);
             }
-            $event->setResizeMode($resize_mode);
+            $event->setResizeMode((string) $resize_mode);
             if (null !== $rotation) {
-                $event->setRotation($rotation);
+                $event->setRotation((int) $rotation);
             }
             if (null !== $background_color) {
                 $event->setBackgroundColor($background_color);
             }
             if (null !== $quality) {
-                $event->setQuality($quality);
+                $event->setQuality((int) $quality);
             }
             if (null !== $effects) {
-                $event->setEffects($effects);
+                $event->setEffects(explode(',', $effects));
             }
             if (null !== $format) {
                 $event->setFormat($format);
@@ -155,7 +153,13 @@ class Carousel extends Image
             $event->setAllowZoom($this->getAllowZoom());
 
             // Dispatch image processing event
-            $this->dispatcher->dispatch($event, TheliaEvents::IMAGE_PROCESS);
+            try {
+                $this->dispatcher->dispatch($event, TheliaEvents::IMAGE_PROCESS);
+            } catch (\Exception $exception) {
+                Tlog::getInstance()->error(sprintf('Carousel image %s cannot be processed: %s', $imgSourcePath, $exception->getMessage()));
+
+                continue;
+            }
 
             if ($startDate) {
                 $startDate = $startDate->format('Y-m-d').'T'.$startDate->format('H:i');
@@ -178,7 +182,7 @@ class Carousel extends Image
                 ->set('ALT', $carousel->getVirtualColumn('i18n_ALT'))
                 ->set('URL', $carousel->getUrl())
                 ->set('POSITION', $carousel->getPosition())
-                ->set('DISABLE', $carousel->getDisable())
+                ->set('DISABLE', (int) $hidden)
                 ->set('GROUP', $carousel->getGroup())
                 ->set('LIMITED', $carousel->getLimited())
                 ->set('START_DATE', $startDate)
@@ -193,10 +197,8 @@ class Carousel extends Image
 
     /**
      * this method returns a Propel ModelCriteria.
-     *
-     * @return \Propel\Runtime\ActiveQuery\ModelCriteria
      */
-    public function buildModelCriteria()
+    public function buildModelCriteria(): \Propel\Runtime\ActiveQuery\ModelCriteria
     {
         $search = CarouselQuery::create();
         $group = $this->getGroup();
@@ -224,7 +226,6 @@ class Carousel extends Image
                     $search->clearOrderByColumns();
                     $search->addAscendingOrderByColumn('RAND()');
                     break 2;
-                    break;
             }
         }
 
