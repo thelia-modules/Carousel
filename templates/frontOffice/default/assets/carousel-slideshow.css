@@ -1,0 +1,173 @@
+/*
+ * The slideshow of the Carousel module. A theme adapts it by setting these properties
+ * on .carousel-slideshow: --carousel-accent, --carousel-text, --carousel-surface, --carousel-radius.
+ */
+.carousel-slideshow {
+  display: block;
+  position: relative;
+  color: var(--carousel-text, #1a1a1a);
+}
+
+.carousel-slideshow__track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  border-radius: var(--carousel-radius, 0);
+}
+
+.carousel-slideshow__track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-slideshow:not(:defined) .carousel-slideshow__track {
+  scrollbar-width: auto;
+}
+
+.carousel-slideshow__slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.carousel-slideshow__link {
+  display: block;
+}
+
+.carousel-slideshow__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--carousel-ratio);
+  object-fit: cover;
+}
+
+.carousel-slideshow__caption {
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.carousel-slideshow__caption > * {
+  margin: 0;
+}
+
+.carousel-slideshow__caption > * + * {
+  margin-block-start: 0.5rem;
+}
+
+.carousel-slideshow__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.carousel-slideshow__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.carousel-slideshow__controls[hidden] {
+  display: none;
+}
+
+.carousel-slideshow__button,
+.carousel-slideshow__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.carousel-slideshow__button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.carousel-slideshow__button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[dir='rtl'] .carousel-slideshow__button:is([data-carousel-previous], [data-carousel-next]) svg {
+  transform: scaleX(-1);
+}
+
+.carousel-slideshow__picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.carousel-slideshow__dot {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.carousel-slideshow__dot::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+.carousel-slideshow__dot[aria-current='true']::before {
+  background: var(--carousel-accent, currentcolor);
+}
+
+.carousel-slideshow :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -3px;
+}
+
+.carousel-slideshow__icon-start,
+.carousel-slideshow[data-stopped] .carousel-slideshow__icon-stop {
+  display: none;
+}
+
+.carousel-slideshow[data-stopped] .carousel-slideshow__icon-start {
+  display: block;
+}
+
+.carousel-slideshow__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .carousel-slideshow__caption {
+    position: absolute;
+    inset-block-end: 1.5rem;
+    inset-inline-start: 1.5rem;
+    max-width: min(32rem, 50%);
+    max-height: calc(100% - 3rem);
+    overflow: auto;
+    background: var(--carousel-surface, #fff);
+    border-radius: var(--carousel-radius, 0);
+  }
+
+  .carousel-slideshow__title {
+    font-size: 1.5rem;
+  }
+}

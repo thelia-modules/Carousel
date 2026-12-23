@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Carousel\Controller;
 
+use Carousel\Carousel as CarouselModule;
 use Carousel\Form\CarouselImageForm;
 use Carousel\Form\CarouselUpdateForm;
 use Carousel\Model\Carousel;
@@ -30,6 +31,7 @@ use Thelia\Core\Form\TheliaFormFactory;
 use Thelia\Core\HttpFoundation\Request;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Core\SharedCache\SharedCacheInvalidator;
 use Thelia\Form\Exception\FormValidationException;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -47,7 +49,8 @@ class ConfigurationController extends BaseAdminController
     public function uploadImage(
         Request $request,
         TheliaFormFactory $formFactory,
-        EventDispatcherInterface $eventDispatcher
+        EventDispatcherInterface $eventDispatcher,
+        SharedCacheInvalidator $sharedCacheInvalidator,
     ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::CREATE)) {
             return $response;
@@ -79,6 +82,8 @@ class ConfigurationController extends BaseAdminController
             foreach ($langs as $lang) {
                 $fileCreateOrUpdateEvent->getModel()->setLocale($lang->getLocale())->setTitle('')->save();
             }
+
+            $sharedCacheInvalidator->purge([CarouselModule::SHARED_CACHE_KEY]);
 
             $response = $this->redirectToConfigurationPage();
         } catch (FormValidationException $e) {
@@ -120,7 +125,8 @@ class ConfigurationController extends BaseAdminController
 
     #[Route('/admin/module/carousel/update', name: 'carousel.update', methods: ['POST'])]
     public function updateAction(
-        TheliaFormFactory $formFactory
+        TheliaFormFactory $formFactory,
+        SharedCacheInvalidator $sharedCacheInvalidator,
     ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::UPDATE)) {
             return $response;
@@ -158,6 +164,8 @@ class ConfigurationController extends BaseAdminController
                     ->save();
             }
 
+            $sharedCacheInvalidator->purge([CarouselModule::SHARED_CACHE_KEY]);
+
             $response = $this->redirectToConfigurationPage();
         } catch (FormValidationException $e) {
             $error_message = $this->createStandardFormValidationErrorMessage($e);
@@ -181,6 +189,7 @@ class ConfigurationController extends BaseAdminController
     public function deleteAction(
         Request $request,
         TokenProvider $tokenProvider,
+        SharedCacheInvalidator $sharedCacheInvalidator,
     ): RedirectResponse|\Symfony\Component\HttpFoundation\Response {
         if (null !== $response = $this->checkAuth(AdminResources::MODULE, ['carousel'], AccessManager::DELETE)) {
             return $response;
@@ -195,6 +204,7 @@ class ConfigurationController extends BaseAdminController
 
             if (null !== $carousel) {
                 $carousel->delete();
+                $sharedCacheInvalidator->purge([CarouselModule::SHARED_CACHE_KEY]);
             }
         }
 

@@ -34,4 +34,13 @@ return [
     'The position must be a whole number.' => 'The position must be a whole number.',
     'This address is not allowed.' => 'This address is not allowed.',
     'The end date must not be before the start date.' => 'The end date must not be before the start date.',
+    'Slideshow' => 'Slideshow',
+    'carousel' => 'carousel',
+    'slide' => 'slide',
+    'Previous slide' => 'Previous slide',
+    'Next slide' => 'Next slide',
+    'Choose a slide' => 'Choose a slide',
+    'Start the slideshow' => 'Start the slideshow',
+    'Stop the slideshow' => 'Stop the slideshow',
+    'Slide %number of %total' => 'Slide %number of %total',
 ];

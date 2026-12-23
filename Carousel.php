@@ -33,6 +33,9 @@ class Carousel extends BaseModule
 {
     public const DOMAIN_NAME = 'carousel';
 
+    /** Carried by the shared pages that show slides, and purged when a slide changes. */
+    public const SHARED_CACHE_KEY = 'carousel';
+
     /**
      * @return bool true to continue module activation, false to prevent it
      */

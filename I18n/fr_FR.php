@@ -39,4 +39,13 @@ return [
     'The position must be a whole number.' => 'La position doit être un nombre entier.',
     'This address is not allowed.' => 'Cette adresse n\'est pas autorisée.',
     'The end date must not be before the start date.' => 'La date de fin ne doit pas précéder la date de début.',
+    'Slideshow' => 'Diaporama',
+    'carousel' => 'carrousel',
+    'slide' => 'diapositive',
+    'Previous slide' => 'Diapositive précédente',
+    'Next slide' => 'Diapositive suivante',
+    'Choose a slide' => 'Choisir une diapositive',
+    'Start the slideshow' => 'Lancer le défilement',
+    'Stop the slideshow' => 'Arrêter le défilement',
+    'Slide %number of %total' => 'Diapositive %number sur %total',
 ];
