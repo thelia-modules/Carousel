@@ -1,0 +1,57 @@
+{#
+    The slideshow of the module, placed by a theme with one line:
+
+        {{ include('carousel/slideshow.html.twig', {carousel: {group: 'home'}}, ignore_missing: true) }}
+
+    Options, all optional: group, width, height, autoplay (seconds, 0 to never move by itself), label.
+    A theme that ships its own carousel/slideshow.html.twig replaces this file.
+    Without JavaScript the slides scroll sideways and the controls stay hidden.
+#}
+{% set slideshow = carousel_slideshow(carousel|default({})) %}
+{% if slideshow.slides is not empty %}
+    <link rel="stylesheet" href="{{ module_asset('Carousel', 'assets/carousel-slideshow.css') }}">
+    <script src="{{ module_asset('Carousel', 'assets/carousel-slideshow.js') }}" defer></script>
+
+    <carousel-slideshow class="carousel-slideshow" role="region" aria-roledescription="{{ slideshow.labels.carousel }}" aria-label="{{ slideshow.label }}" data-autoplay="{{ slideshow.autoplay }}" style="--carousel-ratio: {{ slideshow.width }} / {{ slideshow.height }}">
+        <div class="carousel-slideshow__track" data-carousel-track tabindex="0" role="group" aria-label="{{ slideshow.label }}">
+            {% for slide in slideshow.slides %}
+                {% set hasCaption = slide.title or slide.summary or slide.description %}
+                <div class="carousel-slideshow__slide" data-carousel-slide role="group" aria-roledescription="{{ slideshow.labels.slide }}" aria-label="{{ slide.label }}">
+                    {% if slide.url %}<a class="carousel-slideshow__link" href="{{ slide.url }}"{% if not slide.alt %} aria-label="{{ slide.title ?: slide.label }}"{% endif %}>{% endif %}
+                        <img class="carousel-slideshow__image" src="{{ slide.image }}"{% if slide.small_image %} srcset="{{ slide.small_image }} {{ slideshow.width // 2 }}w, {{ slide.image }} {{ slideshow.width }}w" sizes="100vw"{% endif %} width="{{ slideshow.width }}" height="{{ slideshow.height }}" alt="{{ slide.alt }}"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                    {% if slide.url %}</a>{% endif %}
+                    {% if hasCaption %}
+                        <div class="carousel-slideshow__caption">
+                            {% if slide.title %}<p class="carousel-slideshow__title">{{ slide.title }}</p>{% endif %}
+                            {% if slide.summary %}<p>{{ slide.summary|nl2br }}</p>{% endif %}
+                            {% if slide.description %}<div>{{ slide.description|raw }}</div>{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if slideshow.slides|length > 1 %}
+            <div class="carousel-slideshow__controls" data-carousel-controls hidden>
+                {% if slideshow.autoplay > 0 %}
+                    <button type="button" class="carousel-slideshow__button" data-carousel-toggle data-label-start="{{ slideshow.labels.start }}" data-label-stop="{{ slideshow.labels.stop }}" aria-label="{{ slideshow.labels.stop }}">
+                        <svg class="carousel-slideshow__icon-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+                        <svg class="carousel-slideshow__icon-start" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+                    </button>
+                {% endif %}
+                <button type="button" class="carousel-slideshow__button" data-carousel-previous aria-label="{{ slideshow.labels.previous }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="carousel-slideshow__picker" role="group" aria-label="{{ slideshow.labels.choose }}">
+                    {% for slide in slideshow.slides %}
+                        <button type="button" class="carousel-slideshow__dot" data-carousel-pick aria-label="{{ slide.label }}"{% if loop.first %} aria-current="true"{% endif %}></button>
+                    {% endfor %}
+                </div>
+                <button type="button" class="carousel-slideshow__button" data-carousel-next aria-label="{{ slideshow.labels.next }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <p class="carousel-slideshow__status" data-carousel-status aria-live="polite"></p>
+            </div>
+        {% endif %}
+    </carousel-slideshow>
+{% endif %}

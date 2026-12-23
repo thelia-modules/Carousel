@@ -27,16 +27,38 @@ disabled flag.
 
 ## Front office
 
-The module shows nothing on the front office for now: the theme has to read the slides itself. It can use the
-`carousel` loop from Twig:
+The module provides an accessible slideshow. Place it in the theme with one line, on the home page for instance:
 
 ```twig
-{% for slide in loop('carousel.front', 'carousel', { width: 1200, height: 390, resize_mode: 'crop' }) %}
-    <a href="{{ slide.URL }}">
-        <img src="{{ slide.IMAGE_URL }}" alt="{{ slide.ALT }}">
-    </a>
-{% endfor %}
+{{ include('carousel/slideshow.html.twig', {carousel: {group: 'home'}}, ignore_missing: true) }}
 ```
+
+It shows the slides of the group that are visible today, or nothing when there is none. `ignore_missing` keeps the page
+working when the module is disabled.
+
+When TheliaCMS provides the home page, `index.html.twig` is not used: put the line in the template of that page instead.
+
+| Option | Description |
+|---|---|
+| group | Only the slides of this group (default: every slide). |
+| width, height | Size of the images in pixels, cropped to fit (default: 1440 x 480). |
+| autoplay | Seconds between two slides (default: 0, the slideshow never moves by itself). |
+| label | Name of the slideshow for screen readers (default: "Slideshow", translated). |
+
+Each slide shows its image, linked when it has a URL, then its title, summary and description. Fill in the alternative
+text of each image: without it the image is decorative, and its link is named after the title of the slide.
+
+With `autoplay`, a button stops the movement. The slideshow also waits while the pointer is over it, stops when the
+visitor uses it, and does not start for a visitor who asked their system for less motion.
+
+To adapt the look, set `--carousel-text`, `--carousel-accent`, `--carousel-surface` and `--carousel-radius` on
+`.carousel-slideshow`. To change the markup, put your own `carousel/slideshow.html.twig` in the theme:
+`carousel_slideshow(options)` gives it the slides and the labels.
+
+When a proxy shares the pages of the shop, a change made on the configuration screen is shown at once. A scheduled slide
+appears or leaves when the shared page expires.
+
+A theme can also read the slides itself, with the loop below.
 
 ## The `carousel` loop
 
