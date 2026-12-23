@@ -21,8 +21,10 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Thelia\Form\BaseForm;
 
 /**
@@ -198,6 +200,7 @@ class CarouselUpdateForm extends BaseForm
                 DateTimeType::class,
                 [
                     'label' => $this->translator->trans('End date', [], Carousel::DOMAIN_NAME),
+                    'constraints' => $this->periodConstraints($id),
                     'widget' => 'single_text',
                     'input' => 'string',
                     'required' => false,
@@ -257,6 +260,23 @@ class CarouselUpdateForm extends BaseForm
             pattern: '/^-?\d{1,9}$/',
             message: $this->translator->trans('The position must be a whole number.', [], Carousel::DOMAIN_NAME),
         )];
+    }
+
+    /**
+     * A scheduled slide that ends before it starts would never be shown.
+     */
+    private function periodConstraints(int $id): array
+    {
+        $message = $this->translator->trans('The end date must not be before the start date.', [], Carousel::DOMAIN_NAME);
+
+        return [new Callback(static function (?string $end, ExecutionContextInterface $context) use ($id, $message): void {
+            $form = $context->getRoot();
+            $start = $form->get('start_date'.$id)->getData();
+
+            if ($form->get('limited'.$id)->getData() && null !== $start && null !== $end && $end < $start) {
+                $context->addViolation($message);
+            }
+        })];
     }
 
     /**

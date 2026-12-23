@@ -20,4 +20,5 @@ return [
     'Summary' => 'Riassunto',
     'The detailed description.' => 'La descrizione dettagliata.',
     'Title' => 'Titolo',
+    'The end date must not be before the start date.' => 'La data di fine non può precedere la data di inizio.',
 ];

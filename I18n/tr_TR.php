@@ -29,4 +29,5 @@ return [
     'Summary' => 'Özet',
     'The detailed description.' => 'Ayrıntılı açıklama.',
     'Title' => 'Başlık',
+    'The end date must not be before the start date.' => 'Bitiş tarihi başlangıç tarihinden önce olamaz.',
 ];

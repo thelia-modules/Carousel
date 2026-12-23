@@ -30,4 +30,5 @@ return [
     'Summary' => 'Краткое описание',
     'The detailed description.' => 'Детальное описание',
     'Title' => 'Заголовок',
+    'The end date must not be before the start date.' => 'Дата окончания не может быть раньше даты начала.',
 ];

@@ -33,4 +33,5 @@ return [
     'YYYY-MM-DD' => 'AAAA-MM-JJ',
     'The position must be a whole number.' => 'The position must be a whole number.',
     'This address is not allowed.' => 'This address is not allowed.',
+    'The end date must not be before the start date.' => 'The end date must not be before the start date.',
 ];
