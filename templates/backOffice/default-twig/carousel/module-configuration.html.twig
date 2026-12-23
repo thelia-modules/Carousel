@@ -14,6 +14,7 @@
         {% set imageForm = getForm('carousel_form_carousel_image_form') %}
         {% form_theme imageForm with bo_form_themes only %}
         {{ form_start(imageForm, { action: upload_url, method: 'post', attr: { 'data-testid': 'carousel-upload-form' } }) }}
+            {{ form_errors(imageForm) }}
             <div class="input-group">
                 {{ form_widget(imageForm.file) }}
                 <button type="submit" class="btn btn-success" data-testid="carousel-upload-submit">
@@ -37,6 +38,7 @@
             {% set updateForm = getForm('carousel_update', form_data) %}
             {% form_theme updateForm with bo_form_themes only %}
             {{ form_start(updateForm, { action: update_url, method: 'post', attr: { 'data-testid': 'carousel-update-form' } }) }}
+                {{ form_errors(updateForm) }}
 
                 {% for slide in slides %}
                     <div class="card mb-3" data-testid="carousel-slide-{{ slide.id }}">
@@ -49,6 +51,10 @@
                                                 <img src="{{ slide.image_url }}" alt="{{ slide.title }}" class="img-thumbnail">
                                             </a>
                                         </p>
+                                    {% else %}
+                                        <div class="alert alert-warning">
+                                            {{ 'This image cannot be displayed. Remove it and upload another one.'|trans({}, 'carousel.bo.default-twig') }}
+                                        </div>
                                     {% endif %}
 
                                     <button type="button" class="btn btn-outline-danger btn-sm carousel-image-delete"

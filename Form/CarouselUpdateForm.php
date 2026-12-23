@@ -21,6 +21,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\Regex;
 use Thelia\Form\BaseForm;
 
 /**
@@ -44,6 +46,7 @@ class CarouselUpdateForm extends BaseForm
                 'position'.$id,
                 TextType::class,
                 [
+                    'constraints' => $this->positionConstraints(),
                     'label' => $this->translator->trans('Image position in carousel', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
                         'for' => 'position'.$id,
@@ -61,6 +64,7 @@ class CarouselUpdateForm extends BaseForm
                 'alt'.$id,
                 TextType::class,
                 [
+                    'constraints' => $this->lengthConstraints(),
                     'label' => $this->translator->trans('Alternative image text', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
                         'for' => 'alt'.$id,
@@ -78,6 +82,7 @@ class CarouselUpdateForm extends BaseForm
                 'group'.$id,
                 TextType::class,
                 [
+                    'constraints' => $this->lengthConstraints(),
                     'label' => $this->translator->trans('Group image', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
                         'for' => 'group'.$id,
@@ -95,6 +100,7 @@ class CarouselUpdateForm extends BaseForm
                 'url'.$id,
                 UrlType::class,
                 [
+                    'constraints' => $this->urlConstraints(),
                     'label' => $this->translator->trans('Image URL', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
                         'for' => 'url'.$id,
@@ -112,7 +118,7 @@ class CarouselUpdateForm extends BaseForm
                 'title'.$id,
                 TextType::class,
                 [
-                    'constraints' => [],
+                    'constraints' => $this->lengthConstraints(),
                     'required' => false,
                     'label' => $this->translator->trans('Title', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
@@ -126,7 +132,7 @@ class CarouselUpdateForm extends BaseForm
                 'chapo'.$id,
                 TextareaType::class,
                 [
-                    'constraints' => [],
+                    'constraints' => [new Length(max: 65535, countUnit: Length::COUNT_BYTES)],
                     'required' => false,
                     'label' => $this->translator->trans('Summary', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
@@ -183,6 +189,7 @@ class CarouselUpdateForm extends BaseForm
                 [
                     'label' => $this->translator->trans('Start date', [], Carousel::DOMAIN_NAME),
                     'widget' => 'single_text',
+                    'input' => 'string',
                     'required' => false,
                 ]
             )->add(
@@ -191,13 +198,14 @@ class CarouselUpdateForm extends BaseForm
                 [
                     'label' => $this->translator->trans('End date', [], Carousel::DOMAIN_NAME),
                     'widget' => 'single_text',
+                    'input' => 'string',
                     'required' => false,
                 ]
             )->add(
                 'postscriptum'.$id,
                 TextareaType::class,
                 [
-                    'constraints' => [],
+                    'constraints' => [new Length(max: 65535, countUnit: Length::COUNT_BYTES)],
                     'required' => false,
                     'label' => $this->translator->trans('Conclusion', [], Carousel::DOMAIN_NAME),
                     'label_attr' => [
@@ -215,6 +223,33 @@ class CarouselUpdateForm extends BaseForm
                 ]
             );
         }
+    }
+
+    private function lengthConstraints(): array
+    {
+        return [new Length(max: 255)];
+    }
+
+    private function positionConstraints(): array
+    {
+        return [new Regex(
+            pattern: '/^-?\d{1,9}$/',
+            message: $this->translator->trans('The position must be a whole number.', [], Carousel::DOMAIN_NAME),
+        )];
+    }
+
+    /**
+     * A theme prints the URL as a link: only web, mail, phone and relative addresses are kept.
+     */
+    private function urlConstraints(): array
+    {
+        return [
+            new Length(max: 255),
+            new Regex(
+                pattern: '~^(?:(?:https?|ftps?|mailto|tel):|[^:]*(?:[/?#]|$))~i',
+                message: $this->translator->trans('This address is not allowed.', [], Carousel::DOMAIN_NAME),
+            ),
+        ];
     }
 
     public static function getName(): string

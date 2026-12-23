@@ -7,9 +7,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- carousel
 -- ---------------------------------------------------------------------
 
-DROP TABLE IF EXISTS `carousel`;
-
-CREATE TABLE `carousel`
+CREATE TABLE IF NOT EXISTS `carousel`
 (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `file` VARCHAR(255),
@@ -23,15 +21,13 @@ CREATE TABLE `carousel`
     `created_at` DATETIME,
     `updated_at` DATETIME,
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB CHARACTER SET='utf8';
+) ENGINE=InnoDB CHARACTER SET='utf8mb4';
 
 -- ---------------------------------------------------------------------
 -- carousel_i18n
 -- ---------------------------------------------------------------------
 
-DROP TABLE IF EXISTS `carousel_i18n`;
-
-CREATE TABLE `carousel_i18n`
+CREATE TABLE IF NOT EXISTS `carousel_i18n`
 (
     `id` INTEGER NOT NULL,
     `locale` VARCHAR(5) DEFAULT 'en_US' NOT NULL,
@@ -45,7 +41,7 @@ CREATE TABLE `carousel_i18n`
         FOREIGN KEY (`id`)
         REFERENCES `carousel` (`id`)
         ON DELETE CASCADE
-) ENGINE=InnoDB CHARACTER SET='utf8';
+) ENGINE=InnoDB CHARACTER SET='utf8mb4';
 
 # This restores the fkey checks, after having unset them earlier
 SET FOREIGN_KEY_CHECKS = 1;

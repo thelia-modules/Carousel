@@ -23,6 +23,7 @@ use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Event\Image\ImageEvent;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Hook\BaseHook;
+use Thelia\Log\Tlog;
 use Thelia\Tools\TokenProvider;
 use Thelia\Tools\URL;
 
@@ -124,10 +125,15 @@ class BackHook extends BaseHook
                     ->setResizeMode((string) ImageAction::EXACT_RATIO_WITH_BORDERS)
                 ;
 
-                $this->dispatcher->dispatch($imageEvent, TheliaEvents::IMAGE_PROCESS);
+                try {
+                    $this->dispatcher->dispatch($imageEvent, TheliaEvents::IMAGE_PROCESS);
 
-                $imageUrl = $imageEvent->getFileUrl();
-                $originalImageUrl = $imageEvent->getOriginalFileUrl();
+                    $imageUrl = $imageEvent->getFileUrl();
+                    $originalImageUrl = $imageEvent->getOriginalFileUrl();
+                } catch (\Exception $exception) {
+                    // One unreadable image must not take the whole screen away, with its delete buttons.
+                    Tlog::getInstance()->error(sprintf('Carousel image %s cannot be processed: %s', $sourceFilepath, $exception->getMessage()));
+                }
             }
 
             $startDate = $carousel->getStartDate();
@@ -150,8 +156,8 @@ class BackHook extends BaseHook
             $formData['postscriptum'.$id] = $carousel->getPostscriptum();
             $formData['disable'.$id] = (bool) $carousel->getDisable();
             $formData['limited'.$id] = (bool) $carousel->getLimited();
-            $formData['start_date'.$id] = $startDate;
-            $formData['end_date'.$id] = $endDate;
+            $formData['start_date'.$id] = $startDate?->format('Y-m-d H:i:s');
+            $formData['end_date'.$id] = $endDate?->format('Y-m-d H:i:s');
         }
 
         $event->add($this->render('carousel/module-configuration.html.twig', [

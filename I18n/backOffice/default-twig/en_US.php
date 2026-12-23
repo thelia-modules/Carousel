@@ -24,4 +24,5 @@ return [
     'Your carousel contains no image. Please add one using the form above.' => 'Your carousel contains no image. Please add one using the form above.',
     'Position' => 'Position',
     'YYYY-MM-DD' => 'YYYY-MM-DD',
+    'This image cannot be displayed. Remove it and upload another one.' => 'This image cannot be displayed. Remove it and upload another one.',
 ];

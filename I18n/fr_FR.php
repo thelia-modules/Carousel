@@ -36,4 +36,6 @@ return [
     'Summary' => 'Résumé',
     'The detailed description.' => 'La description détaillée.',
     'Title' => 'Titre',
+    'The position must be a whole number.' => 'La position doit être un nombre entier.',
+    'This address is not allowed.' => 'Cette adresse n\'est pas autorisée.',
 ];

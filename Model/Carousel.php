@@ -36,6 +36,25 @@ class Carousel extends BaseCarousel implements FileModelInterface, FileModelPare
         return (string) parent::getFile();
     }
 
+    /**
+     * A disabled slide is never shown; a scheduled one only between its dates, each of them optional.
+     */
+    public function isHiddenAt(\DateTimeInterface $moment): bool
+    {
+        if ($this->getDisable()) {
+            return true;
+        }
+
+        if (!$this->getLimited()) {
+            return false;
+        }
+
+        $startDate = $this->getStartDate();
+        $endDate = $this->getEndDate();
+
+        return (null !== $startDate && $moment < $startDate) || (null !== $endDate && $moment > $endDate);
+    }
+
     public function preDelete(?ConnectionInterface $con = null): bool
     {
         $carousel = new \Carousel\Carousel();

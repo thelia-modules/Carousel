@@ -81,6 +81,8 @@ class Carousel extends Image
      */
     public function parseResults(LoopResult $loopResult): LoopResult
     {
+        $now = new \DateTime();
+
         /** @var \Carousel\Model\Carousel $carousel */
         foreach ($loopResult->getResultDataCollection() as $carousel) {
             $imgSourcePath = $carousel->getUploadDir().DS.$carousel->getFile();
@@ -92,24 +94,9 @@ class Carousel extends Image
             $startDate = $carousel->getStartDate();
             $endDate = $carousel->getEndDate();
 
-            if ($carousel->getLimited()) {
-                $now = new \DateTime();
-                if ($carousel->getDisable()) {
-                    if ($now > $startDate && $now < $endDate) {
-                        $carousel
-                            ->setDisable(0)
-                            ->save();
-                    }
-                } else {
-                    if ($now < $startDate || $now > $endDate) {
-                        $carousel
-                            ->setDisable(1)
-                            ->save();
-                    }
-                }
-            }
+            $hidden = $carousel->isHiddenAt($now);
 
-            if ($this->getFilterDisableSlides() && $carousel->getDisable()) {
+            if ($hidden && $this->getFilterDisableSlides()) {
                 continue;
             }
 
@@ -141,20 +128,20 @@ class Carousel extends Image
             $format = $this->getFormat();
 
             if (null !== $width) {
-                $event->setWidth($width);
+                $event->setWidth((int) $width);
             }
             if (null !== $height) {
-                $event->setHeight($height);
+                $event->setHeight((int) $height);
             }
             $event->setResizeMode((string) $resize_mode);
             if (null !== $rotation) {
-                $event->setRotation($rotation);
+                $event->setRotation((int) $rotation);
             }
             if (null !== $background_color) {
                 $event->setBackgroundColor($background_color);
             }
             if (null !== $quality) {
-                $event->setQuality($quality);
+                $event->setQuality((int) $quality);
             }
             if (null !== $effects) {
                 $event->setEffects(explode(',', $effects));
@@ -166,7 +153,13 @@ class Carousel extends Image
             $event->setAllowZoom($this->getAllowZoom());
 
             // Dispatch image processing event
-            $this->dispatcher->dispatch($event, TheliaEvents::IMAGE_PROCESS);
+            try {
+                $this->dispatcher->dispatch($event, TheliaEvents::IMAGE_PROCESS);
+            } catch (\Exception $exception) {
+                Tlog::getInstance()->error(sprintf('Carousel image %s cannot be processed: %s', $imgSourcePath, $exception->getMessage()));
+
+                continue;
+            }
 
             if ($startDate) {
                 $startDate = $startDate->format('Y-m-d').'T'.$startDate->format('H:i');
@@ -189,7 +182,7 @@ class Carousel extends Image
                 ->set('ALT', $carousel->getVirtualColumn('i18n_ALT'))
                 ->set('URL', $carousel->getUrl())
                 ->set('POSITION', $carousel->getPosition())
-                ->set('DISABLE', $carousel->getDisable())
+                ->set('DISABLE', (int) $hidden)
                 ->set('GROUP', $carousel->getGroup())
                 ->set('LIMITED', $carousel->getLimited())
                 ->set('START_DATE', $startDate)

@@ -31,4 +31,6 @@ return [
     'The detailed description.' => 'The detailed description.',
     'Title' => 'Title',
     'YYYY-MM-DD' => 'AAAA-MM-JJ',
+    'The position must be a whole number.' => 'The position must be a whole number.',
+    'This address is not allowed.' => 'This address is not allowed.',
 ];

@@ -17,6 +17,7 @@ namespace Carousel\Form;
 use Carousel\Carousel;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\Image;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Thelia\Core\Translation\Translator;
 use Thelia\Form\BaseForm;
 
@@ -36,6 +37,7 @@ class CarouselImageForm extends BaseForm
                 FileType::class,
                 [
                     'constraints' => [
+                        new NotBlank(),
                         new Image(),
                     ],
                     'label' => $translator->trans('Carousel image', [], Carousel::DOMAIN_NAME),
