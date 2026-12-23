@@ -185,7 +185,7 @@ class BackHook extends BaseHook
         // Not getRequest(): the hook keeps the first request it has read.
         $request = $this->requestStack->getCurrentRequest();
         $session = $request->getSession();
-        $languageId = $request->query->getInt('edit_language_id');
+        $languageId = (int) $request->query->get('edit_language_id');
 
         $language = ($languageId > 0 ? LangQuery::create()->findPk($languageId) : null)
             ?? $session->get('thelia.admin.edition.lang')
