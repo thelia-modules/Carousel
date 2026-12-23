@@ -36,6 +36,8 @@ The module provides an accessible slideshow. Place it in the theme with one line
 It shows the slides of the group that are visible today, or nothing when there is none. `ignore_missing` keeps the page
 working when the module is disabled.
 
+When TheliaCMS provides the home page, `index.html.twig` is not used: put the line in the template of that page instead.
+
 | Option | Description |
 |---|---|
 | group | Only the slides of this group (default: every slide). |
