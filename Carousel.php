@@ -58,6 +58,18 @@ class Carousel extends BaseModule
 
         $database = new Database($con);
 
+        // The images go with their slides: a file left behind makes the next upload of the same name fail,
+        // the identifiers starting again from 1.
+        if (0 !== $database->execute("SHOW TABLES LIKE 'carousel'")->rowCount()) {
+            $fileSystem = new Filesystem();
+
+            foreach ($database->execute('SELECT `file` FROM `carousel`')->fetchAll(\PDO::FETCH_COLUMN) as $file) {
+                if ('' !== (string) $file) {
+                    $fileSystem->remove($this->getUploadDir().DS.$file);
+                }
+            }
+        }
+
         $database->insertSql(null, [__DIR__.'/Config/sql/destroy.sql']);
     }
 
