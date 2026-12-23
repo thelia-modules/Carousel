@@ -20,6 +20,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use Thelia\Core\Install\Database;
+use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Model\ConfigQuery;
 use Thelia\Module\BaseModule;
 
@@ -58,6 +59,22 @@ class Carousel extends BaseModule
         $database = new Database($con);
 
         $database->insertSql(null, [__DIR__.'/Config/sql/destroy.sql']);
+    }
+
+    public function getHooks(): array
+    {
+        // Emitted by the configuration screen; a hook point nobody declares has no listener.
+        return [
+            [
+                'type' => TemplateDefinition::BACK_OFFICE,
+                'code' => 'carousel-config.image-bottom',
+                'title' => [
+                    'en_US' => 'Carousel configuration, below each image',
+                    'fr_FR' => 'Configuration du carrousel, sous chaque image',
+                ],
+                'active' => true,
+            ],
+        ];
     }
 
     public function getUploadDir(): string
