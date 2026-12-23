@@ -17,6 +17,7 @@ namespace Carousel\Hook;
 use Carousel\Carousel;
 use Carousel\Model\Carousel as CarouselModel;
 use Carousel\Model\CarouselQuery;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Action\Image as ImageAction;
 use Thelia\Core\Event\Hook\HookRenderBlockEvent;
 use Thelia\Core\Event\Hook\HookRenderEvent;
@@ -24,6 +25,8 @@ use Thelia\Core\Event\Image\ImageEvent;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Hook\BaseHook;
 use Thelia\Log\Tlog;
+use Thelia\Model\Lang;
+use Thelia\Model\LangQuery;
 use Thelia\Tools\TokenProvider;
 use Thelia\Tools\URL;
 
@@ -36,6 +39,7 @@ class BackHook extends BaseHook
 {
     public function __construct(
         private readonly TokenProvider $tokenProvider,
+        private readonly RequestStack $requestStack,
         ?\Symfony\Component\EventDispatcher\EventDispatcherInterface $dispatcher = null,
         ?\Thelia\Core\Template\Parser\ParserResolver $parserResolver = null,
     ) {
@@ -98,7 +102,8 @@ class BackHook extends BaseHook
 
     private function renderConfigurationScreen(HookRenderEvent $event): void
     {
-        $locale = $this->getRequest()?->getLocale() ?? 'en_US';
+        $language = $this->editionLanguage();
+        $locale = $language->getLocale();
 
         $carousels = CarouselQuery::create()->orderByPosition()->find();
 
@@ -163,11 +168,33 @@ class BackHook extends BaseHook
         $event->add($this->render('carousel/module-configuration.html.twig', [
             'slides' => $slides,
             'form_data' => $formData,
+            'edit_language_id' => $language->getId(),
             'upload_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/upload'),
-            'update_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/update'),
+            'update_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/update', ['edit_language_id' => $language->getId()]),
             'delete_url' => URL::getInstance()->absoluteUrl('/admin/module/carousel/delete'),
             'delete_token' => $this->tokenProvider->assignToken(),
         ]));
+    }
+
+    /**
+     * Same choice as the other screens of the back-office: the language asked for, else the last one used,
+     * else the one of the interface.
+     */
+    private function editionLanguage(): Lang
+    {
+        // Not getRequest(): the hook keeps the first request it has read.
+        $request = $this->requestStack->getCurrentRequest();
+        $session = $request->getSession();
+        $languageId = $request->query->getInt('edit_language_id');
+
+        $language = ($languageId > 0 ? LangQuery::create()->findPk($languageId) : null)
+            ?? $session->get('thelia.admin.edition.lang')
+            ?? LangQuery::create()->findOneByLocale($request->getLocale())
+            ?? Lang::getDefaultLanguage();
+
+        $session->setAdminEditionLang($language);
+
+        return $language;
     }
 
     /**

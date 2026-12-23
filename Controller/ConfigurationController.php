@@ -211,6 +211,9 @@ class ConfigurationController extends BaseAdminController
 
     protected function redirectToConfigurationPage(): RedirectResponse
     {
-        return new RedirectResponse(URL::getInstance()->absoluteUrl('/admin/module/Carousel'));
+        // The language being edited stays in the address: another tab may have changed the one kept in session.
+        $languageId = $this->requestStack->getCurrentRequest()?->query->getInt('edit_language_id') ?: null;
+
+        return new RedirectResponse(URL::getInstance()->absoluteUrl('/admin/module/Carousel', ['edit_language_id' => $languageId]));
     }
 }

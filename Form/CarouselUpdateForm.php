@@ -16,11 +16,11 @@ namespace Carousel\Form;
 
 use Carousel\Carousel;
 use Carousel\Model\CarouselQuery;
+use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
 use Thelia\Form\BaseForm;
@@ -98,7 +98,7 @@ class CarouselUpdateForm extends BaseForm
                 ]
             )->add(
                 'url'.$id,
-                UrlType::class,
+                TextType::class,
                 [
                     'constraints' => $this->urlConstraints(),
                     'label' => $this->translator->trans('Image URL', [], Carousel::DOMAIN_NAME),
@@ -107,6 +107,7 @@ class CarouselUpdateForm extends BaseForm
                     ],
                     'required' => false,
                     'attr' => [
+                        'inputmode' => 'url',
                         'placeholder' => $this->translator->trans(
                             'Please enter a valid URL',
                             [],
@@ -222,7 +223,27 @@ class CarouselUpdateForm extends BaseForm
                     ],
                 ]
             );
+
+            $formBuilder->get('url'.$id)->addModelTransformer(new CallbackTransformer(
+                static fn (mixed $url): mixed => $url,
+                self::completeUrl(...),
+            ));
         }
+    }
+
+    /**
+     * A bare host name gets the protocol it lacks; a scheme, a path, a query or an anchor is left as typed.
+     */
+    private static function completeUrl(?string $url): ?string
+    {
+        // "localhost:8000" reads like a scheme and is a host with its port.
+        $isHostWithPort = null !== $url && preg_match('~^(?!tel:)[a-z0-9-]+:\d+(?:[/?#]|$)~i', $url);
+
+        if (null === $url || (!$isHostWithPort && preg_match('~^(?:[/#?.]|[a-z][a-z0-9+-]*:|[^:/?#@]++@)~i', $url))) {
+            return $url;
+        }
+
+        return 'http://'.$url;
     }
 
     private function lengthConstraints(): array
